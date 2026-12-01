@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noimageindex">
+<meta name="theme-color" content="#1A0804">
+<title>The Scotts</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%233B0A12'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='36' fill='%23F0EAD6'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Mr+Dafoe&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:1.5rem;color:#F0EAD6;font:500 1.25rem/1.4 'Cormorant Garamond',Georgia,serif;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .34 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(90% 60% at 50% 34%,rgba(206,62,34,.85),transparent 72%),radial-gradient(120% 50% at 50% 108%,rgba(196,96,20,.55),transparent 70%),linear-gradient(#3a060b,#5a0810 45%,#1a0503)}
+  main{width:min(23rem,100%);text-align:center}
+  h1{margin:0 0 1.6rem;font:400 clamp(4rem,19vw,6rem)/1 'Mr Dafoe',cursive;transform:rotate(-5deg);color:#F0EAD6;text-shadow:0 4px 26px rgba(30,3,7,.6)}
+  label{display:block;margin-bottom:.7rem;font-weight:700;font-size:.86rem;letter-spacing:.24em;text-transform:uppercase}
+  .row{position:relative}
+  input{width:100%;min-height:3.2rem;padding:.6rem 4.6rem .6rem 1rem;font:500 1.35rem/1.3 'Cormorant Garamond',Georgia,serif;color:#FFF3DF;background:rgba(31,11,5,.62);border:1px solid rgba(240,214,180,.5);border-radius:3px}
+  input:focus{outline:2px solid #F0EAD6;outline-offset:2px}
+  .show{position:absolute;right:.3rem;top:50%;transform:translateY(-50%);min-width:44px;min-height:44px;padding:0 .7rem;background:none;border:0;color:#F0EAD6;font:700 .74rem/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+  .go{margin-top:1.2rem;min-height:50px;padding:.7rem 2.6rem;border-radius:999px;border:1px solid rgba(240,214,180,.75);outline:1px solid rgba(240,214,180,.75);outline-offset:3px;background:#2a0f07;color:#FFF3DF;font:700 .86rem/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.26em;text-transform:uppercase;cursor:pointer}
+  .go:hover{background:#4a2010}.go:disabled{opacity:.7;cursor:progress}
+  .show:focus-visible,.go:focus-visible{outline:2px solid #fff;outline-offset:4px}
+  p{min-height:1.5em;margin:1.2rem 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>The Scotts</h1>
+  <form id="f">
+    <label for="pw">Password</label>
+    <div class="row"><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="show" type="button" aria-pressed="false">Show</button></div>
+    <button class="go" type="submit">Enter</button>
+    <p id="msg" role="status" aria-live="polite"></p>
+  </form>
+  <noscript><p>Please turn on JavaScript to open this site.</p></noscript>
+</main>
+<script>
+(function(){
+  var SALT='cwxaOHBmVitdrOqcRz2r4Q==', WRAPPED='sB4ubJD9rOKGQLZ2rst7zTaLCPgzOqFvaRPZnkAmpTZJ7eSZUII73q2Sj0igOpMhl/1Y/Fh5lgCdfUgQJWUZpCGsZYoV5ZlcFgVLQQkMxmBWtIMyPWLZs+4iZ6dTEecQHsLol1ERfxz8C34gbZHtU9AhRoR8hR/qRtH1EpXSV0E=', PAGE='p/9ed269d1fb23c6713a68.bin', ROUNDS=600000, STORE='scotts-key';
+  var f=document.getElementById('f'), pw=document.getElementById('pw'), msg=document.getElementById('msg'), go=f.querySelector('.go'), show=f.querySelector('.show');
+  function un64(s){ var b=atob(s), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
+  function to64(a){ var s=''; for(var i=0;i<a.length;i++) s+=String.fromCharCode(a[i]); return btoa(s); }
+  function keys(raw){ return Promise.all([
+    crypto.subtle.importKey('raw', raw.slice(0,32), 'AES-CBC', false, ['decrypt']),
+    crypto.subtle.importKey('raw', raw.slice(32,64), {name:'HMAC',hash:'SHA-256'}, false, ['verify'])]); }
+  function open(buf, k){
+    var a=new Uint8Array(buf);
+    return crypto.subtle.verify('HMAC', k[1], a.slice(0,32), a.slice(32)).then(function(ok){
+      if(!ok) throw new Error('key');
+      return crypto.subtle.decrypt({name:'AES-CBC',iv:a.slice(32,48)}, k[0], a.slice(48));
+    });
+  }
+  function get(n){ return fetch(n).then(function(r){ if(!r.ok) throw new Error('net'); return r.arrayBuffer(); }); }
+  function fromPassword(p){
+    p=p.replace(/\s+/g,'').toLowerCase();
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits'])
+      .then(function(k){ return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un64(SALT),iterations:ROUNDS}, k, 512); })
+      .then(function(b){ return keys(new Uint8Array(b)); })
+      .then(function(k){ return open(un64(WRAPPED), k); })
+      .then(function(b){ return new Uint8Array(b); });
+  }
+  function enter(raw){
+    return keys(raw).then(function(k){
+      var done={};
+      window.__pic=function(n){
+        if(!done[n]){ done[n]=get(n).then(function(b){ return open(b,k); }).then(function(b){
+          var a=new Uint8Array(b);
+          return URL.createObjectURL(new Blob([a.subarray(1)], {type:['image/jpeg','image/webp','image/png'][a[0]]}));
+        }); done[n].catch(function(){ delete done[n]; }); }
+        return done[n];
+      };
+      return get(PAGE).then(function(b){ return open(b,k); }).then(function(b){
+        var html=new TextDecoder().decode(b), need=[];
+        html.replace(/url\((p\/\w+\.bin)\)/g, function(_,n){ if(need.indexOf(n)<0) need.push(n); });
+        return Promise.all(need.map(function(n){ return window.__pic(n); })).then(function(us){
+          need.forEach(function(n,i){ html=html.split('url('+n+')').join('url('+us[i]+')'); });
+          try{ localStorage.setItem(STORE, to64(raw)); }catch(e){}
+          document.open(); document.write(html); document.close();
+        });
+      });
+    });
+  }
+  function busy(on, t){ go.disabled=on; go.textContent=on?'Opening…':'Enter'; msg.textContent=t||''; }
+  function fail(e){
+    if(e && e.message==='key'){ busy(false, 'That isn’t the password. Please try again.'); pw.select(); }
+    else busy(false, 'The page couldn’t load. Please check your connection and try again.');
+  }
+  show.addEventListener('click', function(){ var h=pw.type==='password'; pw.type=h?'text':'password'; show.textContent=h?'Hide':'Show'; show.setAttribute('aria-pressed', h); pw.focus(); });
+  if(!window.crypto || !crypto.subtle){ msg.textContent='This browser can’t open the site. Please try Safari or Chrome.'; go.disabled=true; return; }
+  f.addEventListener('submit', function(e){ e.preventDefault(); busy(true); setTimeout(function(){ fromPassword(pw.value).then(enter).catch(fail); }, 30); });
+  var saved=null; try{ saved=localStorage.getItem(STORE); }catch(e){}
+  if(saved){ busy(true); enter(un64(saved)).catch(function(e){ if(e && e.message==='key'){ try{ localStorage.removeItem(STORE); }catch(x){} busy(false); } else fail(e); }); }
+})();
+</script>
+</body>
+</html>
