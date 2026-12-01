@@ -40,7 +40,7 @@
 </main>
 <script>
 (function(){
-  var SALT='cwxaOHBmVitdrOqcRz2r4Q==', WRAPPED='sB4ubJD9rOKGQLZ2rst7zTaLCPgzOqFvaRPZnkAmpTZJ7eSZUII73q2Sj0igOpMhl/1Y/Fh5lgCdfUgQJWUZpCGsZYoV5ZlcFgVLQQkMxmBWtIMyPWLZs+4iZ6dTEecQHsLol1ERfxz8C34gbZHtU9AhRoR8hR/qRtH1EpXSV0E=', PAGE='p/9ed269d1fb23c6713a68.bin', ROUNDS=600000, STORE='scotts-key';
+  var SALT='cwxaOHBmVitdrOqcRz2r4Q==', WRAPPED='sB4ubJD9rOKGQLZ2rst7zTaLCPgzOqFvaRPZnkAmpTZJ7eSZUII73q2Sj0igOpMhl/1Y/Fh5lgCdfUgQJWUZpCGsZYoV5ZlcFgVLQQkMxmBWtIMyPWLZs+4iZ6dTEecQHsLol1ERfxz8C34gbZHtU9AhRoR8hR/qRtH1EpXSV0E=', PAGE='p/7b50881d37f20d002164.bin', ROUNDS=600000, STORE='scotts-key';
   var f=document.getElementById('f'), pw=document.getElementById('pw'), msg=document.getElementById('msg'), go=f.querySelector('.go'), show=f.querySelector('.show');
   function un64(s){ var b=atob(s), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
   function to64(a){ var s=''; for(var i=0;i<a.length;i++) s+=String.fromCharCode(a[i]); return btoa(s); }
