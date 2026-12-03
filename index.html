@@ -15,7 +15,15 @@
   body{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:1.5rem;color:#F0EAD6;font:500 1.25rem/1.4 'Cormorant Garamond',Georgia,serif;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .34 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(90% 60% at 50% 34%,rgba(206,62,34,.85),transparent 72%),radial-gradient(120% 50% at 50% 108%,rgba(196,96,20,.55),transparent 70%),linear-gradient(#3a060b,#5a0810 45%,#1a0503)}
   main{width:min(23rem,100%);text-align:center}
-  h1{margin:0 0 1.6rem;font:400 clamp(4rem,19vw,6rem)/1 'Mr Dafoe',cursive;transform:rotate(-5deg);color:#F0EAD6;text-shadow:0 4px 26px rgba(30,3,7,.6)}
+  /* the brush title in the glitter of the site's "So, what's going on..." heading: champagne glitter, twinkling glints
+     and star sparkles (JJ, 2 Dec) */
+  h1{position:relative;left:50%;transform:translateX(-50%) rotate(-5deg);width:max-content;margin:0 0 1.6rem;padding:.06em .2em .2em .12em;font:400 clamp(4rem,19vw,6rem)/1 'Mr Dafoe',cursive;white-space:nowrap;color:#F7E8CA;background:url(gate/glitter.webp) 0 0/200px #F7E8CA;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:.008em rgba(250,236,208,.8);filter:drop-shadow(0 0 14px rgba(255,214,150,.22))}
+  h1 .gl{position:absolute;inset:0;padding:inherit;-webkit-text-stroke:0;background:url(gate/glint-a.webp) 0 0/300px;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:twinkle 2.6s ease-in-out infinite}
+  h1 .gl + .gl{background-image:url(gate/glint-b.webp);animation-delay:-1.3s}
+  h1 .st{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);fill:#FFF8E8;filter:drop-shadow(0 0 5px rgba(255,226,170,.95));animation:star 3.4s ease-in-out var(--d) infinite}
+  @keyframes twinkle{0%,100%{opacity:.15}50%{opacity:1}}
+  @keyframes star{0%,100%{opacity:.25;transform:scale(.45) rotate(0)}50%{opacity:1;transform:scale(1) rotate(14deg)}}
+  @media (prefers-reduced-motion:reduce){ h1 :is(.gl,.st){animation:none} h1 .st{opacity:.85} }
   label{display:block;margin-bottom:.7rem;font-weight:700;font-size:.86rem;letter-spacing:.24em;text-transform:uppercase}
   .row{position:relative}
   input{width:100%;min-height:3.2rem;padding:.6rem 4.6rem .6rem 1rem;font:500 1.35rem/1.3 'Cormorant Garamond',Georgia,serif;color:#FFF3DF;background:rgba(31,11,5,.62);border:1px solid rgba(240,214,180,.5);border-radius:3px}
@@ -29,7 +37,7 @@
 </head>
 <body>
 <main>
-  <h1>The Scotts</h1>
+  <h1>The Scotts<span class="gl" aria-hidden="true">The Scotts</span><span class="gl" aria-hidden="true">The Scotts</span><svg class="st" style="--x:3%;--y:22%;--s:.34em;--d:-.4s" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c.35 7 3 9.65 10 10-7 .35-9.65 3-10 10-.35-7-3-9.65-10-10 7-.35 9.65-3 10-10z"/></svg><svg class="st" style="--x:30%;--y:74%;--s:.22em;--d:-1.5s" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c.35 7 3 9.65 10 10-7 .35-9.65 3-10 10-.35-7-3-9.65-10-10 7-.35 9.65-3 10-10z"/></svg><svg class="st" style="--x:52%;--y:10%;--s:.28em;--d:-2.6s" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c.35 7 3 9.65 10 10-7 .35-9.65 3-10 10-.35-7-3-9.65-10-10 7-.35 9.65-3 10-10z"/></svg><svg class="st" style="--x:78%;--y:72%;--s:.24em;--d:-.9s" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c.35 7 3 9.65 10 10-7 .35-9.65 3-10 10-.35-7-3-9.65-10-10 7-.35 9.65-3 10-10z"/></svg><svg class="st" style="--x:97%;--y:24%;--s:.34em;--d:-2s" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c.35 7 3 9.65 10 10-7 .35-9.65 3-10 10-.35-7-3-9.65-10-10 7-.35 9.65-3 10-10z"/></svg></h1>
   <form id="f">
     <label for="pw">Password</label>
     <div class="row"><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="show" type="button" aria-pressed="false">Show</button></div>
@@ -40,7 +48,7 @@
 </main>
 <script>
 (function(){
-  var SALT='cwxaOHBmVitdrOqcRz2r4Q==', WRAPPED='sB4ubJD9rOKGQLZ2rst7zTaLCPgzOqFvaRPZnkAmpTZJ7eSZUII73q2Sj0igOpMhl/1Y/Fh5lgCdfUgQJWUZpCGsZYoV5ZlcFgVLQQkMxmBWtIMyPWLZs+4iZ6dTEecQHsLol1ERfxz8C34gbZHtU9AhRoR8hR/qRtH1EpXSV0E=', PAGE='p/d898ec114aea7ecedbbe.bin', ROUNDS=600000, STORE='scotts-key';
+  var SALT='cwxaOHBmVitdrOqcRz2r4Q==', WRAPPED='sB4ubJD9rOKGQLZ2rst7zTaLCPgzOqFvaRPZnkAmpTZJ7eSZUII73q2Sj0igOpMhl/1Y/Fh5lgCdfUgQJWUZpCGsZYoV5ZlcFgVLQQkMxmBWtIMyPWLZs+4iZ6dTEecQHsLol1ERfxz8C34gbZHtU9AhRoR8hR/qRtH1EpXSV0E=', PAGE='p/3750b0040bb861e9b096.bin', ROUNDS=600000, IROUNDS=100000, STORE='scotts-key', INVITE='scotts-invite';
   var f=document.getElementById('f'), pw=document.getElementById('pw'), msg=document.getElementById('msg'), go=f.querySelector('.go'), show=f.querySelector('.show');
   function un64(s){ var b=atob(s), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
   function to64(a){ var s=''; for(var i=0;i<a.length;i++) s+=String.fromCharCode(a[i]); return btoa(s); }
@@ -54,7 +62,20 @@
       return crypto.subtle.decrypt({name:'AES-CBC',iv:a.slice(32,48)}, k[0], a.slice(48));
     });
   }
-  function get(n){ return fetch(n).then(function(r){ if(!r.ok) throw new Error('net'); return r.arrayBuffer(); }); }
+  function get(n){ return fetch(n).then(function(r){ if(!r.ok) throw new Error(r.status===404?'link':'net'); return r.arrayBuffer(); }); }
+  function unhex(h){ var a=new Uint8Array(h.length/2); for(var i=0;i<a.length;i++) a[i]=parseInt(h.substr(i*2,2),16); return a; }
+  function hex(a){ var s=''; for(var i=0;i<a.length;i++) s+=(a[i]<16?'0':'')+a[i].toString(16); return s; }
+  // a personal link: #i=CODE. The code unlocks a small file holding the site key and the invitation.
+  function fromCode(c){
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveBits'])
+      .then(function(k){ return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('scotts-invite'),iterations:IROUNDS}, k, 592); })
+      .then(function(b){ var a=new Uint8Array(b); return keys(a.slice(0,64)).then(function(k){ return get('p/'+hex(a.slice(64))+'.bin').then(function(f){ return open(f,k); }); }); })
+      .then(function(b){
+        var d=JSON.parse(new TextDecoder().decode(b));
+        try{ localStorage.setItem(INVITE, JSON.stringify({inv:d.inv, tok:d.tok})); }catch(e){}
+        return unhex(d.k);
+      });
+  }
   function fromPassword(p){
     p=p.replace(/\s+/g,'').toLowerCase();
     return crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits'])
@@ -86,12 +107,20 @@
   }
   function busy(on, t){ go.disabled=on; go.textContent=on?'Opening…':'Enter'; msg.textContent=t||''; }
   function fail(e){
+    if(e && e.link){ busy(false, 'This invitation link didn’t open. Please check the link, or enter the password.'); return; }
     if(e && e.message==='key'){ busy(false, 'That isn’t the password. Please try again.'); pw.select(); }
     else busy(false, 'The page couldn’t load. Please check your connection and try again.');
   }
   show.addEventListener('click', function(){ var h=pw.type==='password'; pw.type=h?'text':'password'; show.textContent=h?'Hide':'Show'; show.setAttribute('aria-pressed', h); pw.focus(); });
   if(!window.crypto || !crypto.subtle){ msg.textContent='This browser can’t open the site. Please try Safari or Chrome.'; go.disabled=true; return; }
   f.addEventListener('submit', function(e){ e.preventDefault(); busy(true); setTimeout(function(){ fromPassword(pw.value).then(enter).catch(fail); }, 30); });
+  var m=(location.hash+'&'+location.search).match(/[#?&]i=([a-z0-9]{8,})/i);
+  if(m){
+    try{ history.replaceState(null, '', location.pathname); }catch(e){}
+    busy(true, 'Opening your invitation…');
+    fromCode(m[1].toLowerCase()).then(enter).catch(function(e){ if(e && (e.message==='link' || e.message==='key')) e.link=true; fail(e); });
+    return;
+  }
   var saved=null; try{ saved=localStorage.getItem(STORE); }catch(e){}
   if(saved){ busy(true); enter(un64(saved)).catch(function(e){ if(e && e.message==='key'){ try{ localStorage.removeItem(STORE); }catch(x){} busy(false); } else fail(e); }); }
 })();
