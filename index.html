@@ -33,6 +33,7 @@
   .go:hover{background:#4a2010}.go:disabled{opacity:.7;cursor:progress}
   .show:focus-visible,.go:focus-visible{outline:2px solid #fff;outline-offset:4px}
   p{min-height:1.5em;margin:1.2rem 0 0}
+  .auto label,.auto .row,.auto .go{visibility:hidden}
 </style>
 </head>
 <body>
@@ -48,7 +49,7 @@
 </main>
 <script>
 (function(){
-  var SALT='cwxaOHBmVitdrOqcRz2r4Q==', WRAPPED='sB4ubJD9rOKGQLZ2rst7zTaLCPgzOqFvaRPZnkAmpTZJ7eSZUII73q2Sj0igOpMhl/1Y/Fh5lgCdfUgQJWUZpCGsZYoV5ZlcFgVLQQkMxmBWtIMyPWLZs+4iZ6dTEecQHsLol1ERfxz8C34gbZHtU9AhRoR8hR/qRtH1EpXSV0E=', PAGE='p/c076ae0e7b16e720ad07.bin', ROUNDS=600000, IROUNDS=100000, STORE='scotts-key', INVITE='scotts-invite';
+  var SALT='cwxaOHBmVitdrOqcRz2r4Q==', WRAPPED='sB4ubJD9rOKGQLZ2rst7zTaLCPgzOqFvaRPZnkAmpTZJ7eSZUII73q2Sj0igOpMhl/1Y/Fh5lgCdfUgQJWUZpCGsZYoV5ZlcFgVLQQkMxmBWtIMyPWLZs+4iZ6dTEecQHsLol1ERfxz8C34gbZHtU9AhRoR8hR/qRtH1EpXSV0E=', PAGE='p/a47ca41fbd81fdb9c65f.bin', PRE=["p/05a9a8e41ad992006141.bin", "p/2c1c8722922f12a51e74.bin", "p/32559e22c819a954bb5d.bin", "p/5938c1a5a8e3efeaf9b0.bin", "p/629e58116aed0964dd99.bin", "p/8904d4781cc1a451ffa4.bin", "p/aa2063a2cd040e1e6281.bin", "p/e2e3c4e131ae4d4ff35b.bin", "p/0bb6dddd3937e426dc11.bin"], ROUNDS=600000, IROUNDS=100000, STORE='scotts-key', INVITE='scotts-invite';
   var f=document.getElementById('f'), pw=document.getElementById('pw'), msg=document.getElementById('msg'), go=f.querySelector('.go'), show=f.querySelector('.show');
   function un64(s){ var b=atob(s), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
   function to64(a){ var s=''; for(var i=0;i<a.length;i++) s+=String.fromCharCode(a[i]); return btoa(s); }
@@ -62,7 +63,10 @@
       return crypto.subtle.decrypt({name:'AES-CBC',iv:a.slice(32,48)}, k[0], a.slice(48));
     });
   }
-  function get(n){ return fetch(n).then(function(r){ if(!r.ok) throw new Error(r.status===404?'link':'net'); return r.arrayBuffer(); }); }
+  function load(n){ return fetch(n).then(function(r){ if(!r.ok) throw new Error(r.status===404?'link':'net'); return r.arrayBuffer(); }); }
+  // the locked page and its first pictures download while the key is worked out, instead of one after another
+  var early={}; [PAGE].concat(PRE).forEach(function(n){ early[n]=load(n); early[n].catch(function(){}); });
+  function get(n){ var p=early[n]; if(p){ delete early[n]; return p.catch(function(){ return load(n); }); } return load(n); }
   function unhex(h){ var a=new Uint8Array(h.length/2); for(var i=0;i<a.length;i++) a[i]=parseInt(h.substr(i*2,2),16); return a; }
   function hex(a){ var s=''; for(var i=0;i<a.length;i++) s+=(a[i]<16?'0':'')+a[i].toString(16); return s; }
   // a personal link: #i=CODE. The code unlocks a small file holding the site key and the invitation.
@@ -105,7 +109,7 @@
       });
     });
   }
-  function busy(on, t){ go.disabled=on; go.textContent=on?'Opening…':'Enter'; msg.textContent=t||''; }
+  function busy(on, t){ go.disabled=on; go.textContent=on?'Opening…':'Enter'; msg.textContent=t||''; if(!on) document.body.classList.remove('auto'); }
   function fail(e){
     if(e && e.link){ busy(false, 'This invitation link didn’t open. Please check the link, or enter the password.'); return; }
     if(e && e.message==='key'){ busy(false, 'That isn’t the password. Please try again.'); pw.select(); }
@@ -117,12 +121,12 @@
   var m=(location.hash+'&'+location.search).match(/[#?&]i=([a-z0-9]{8,})/i);
   if(m){
     try{ history.replaceState(null, '', location.pathname); }catch(e){}
-    busy(true, 'Opening your invitation…');
+    document.body.classList.add('auto'); busy(true, 'Opening your invitation…');
     fromCode(m[1].toLowerCase()).then(enter).catch(function(e){ if(e && (e.message==='link' || e.message==='key')) e.link=true; fail(e); });
     return;
   }
   var saved=null; try{ saved=localStorage.getItem(STORE); }catch(e){}
-  if(saved){ busy(true); enter(un64(saved)).catch(function(e){ if(e && e.message==='key'){ try{ localStorage.removeItem(STORE); }catch(x){} busy(false); } else fail(e); }); }
+  if(saved){ document.body.classList.add('auto'); busy(true, 'Opening…'); enter(un64(saved)).catch(function(e){ if(e && e.message==='key'){ try{ localStorage.removeItem(STORE); }catch(x){} busy(false); } else fail(e); }); }
 })();
 </script>
 </body>
